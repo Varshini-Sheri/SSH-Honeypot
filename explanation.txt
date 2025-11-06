@@ -1,0 +1,34 @@
+Approach
+
+For this project, I started by building a simple SSH connection simulation using the paramiko library. Initially, the focus was on setting up a basic server that accepted connections and simulated authentication. Next, I added a restriction on login attempts, granting access only after the 5th failed attempt to simulate a brute-force vulnerability. After that, I implemented a fake shell with basic command functionalities such as ls, cat, echo, and cp, allowing the user to interact with the honeypot server as if it were a real environment. Finally, I enhanced the functionality by restricting shell access to specific users listed in a usernames.txt file and added idle connection monitoring to terminate sessions automatically after 60 seconds of inactivity. This iterative approach ensured that each component was properly tested and functional before moving on to the next feature.
+
+Challenges:
+
+1. Key Error:  
+
+   While testing, I encountered the error:  
+
+   WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!
+   
+   
+This issue occurs when the host's RSA key fingerprint does not match the one stored in the client's "known_hosts" file. To resolve this, I used the following command to remove the offending key:  
+
+   ssh-keygen -R [localhost]:2222
+
+   This cleared the cached key for the honeypot.
+
+2. Connection Closing After 3 Attempts:  
+   The honeypot server initially disconnected users after 3 failed login attempts. To fix this, I updated the SSH client configuration file (`~/.ssh/config`) to disable automatic disconnection and implemented custom logic to handle failed attempts server-side.
+
+3. Realizing the Need for paramiko:  
+
+   Initially, I tried using OpenSSH and native socket programming but quickly realized that paramiko was better suited for creating a fully customizable SSH server in Python. Switching to paramiko simplified handling authentication, shell sessions, and key management.
+
+Online Resources:
+
+1. Paramiko Documentation - (http://docs.paramiko.org/) - Helped me understand how to use the Transport and ServerInterface classes to implement an SSH server.
+2. Stack Overflow - (https://stackoverflow.com/) - Searched for solutions to common paramiko errors and debugging tips.
+3. OpenSSH Documentation - (https://man.openbsd.org/ssh) - Used to understand how to manage known_hosts and debug client-side connection issues.
+
+
+By combining these resources with trial-and-error debugging, I was able to implement a functional honeypot that meets the assignment requirements.
